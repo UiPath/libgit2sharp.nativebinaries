@@ -59,14 +59,15 @@ jobs:
             vs: "18 2026"
           # posix legs: build.libgit2.sh links the static deps into a single liblibgit2.{so,dylib}.
           # osx-x64 cross-compiles on Apple Silicon (Intel runners are retired); arm64 legs are native.
+          # macos-14 was retired on 2026-11-02.
           - platform: linux-x64
             os: ubuntu-latest
           - platform: linux-arm64
             os: ubuntu-24.04-arm
           - platform: osx-x64
-            os: macos-14
+            os: macos-15
           - platform: osx-arm64
-            os: macos-14
+            os: macos-15
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
@@ -100,6 +101,9 @@ jobs:
       - name: Build libgit2 (posix)
         if: runner.os != 'Windows'
         shell: bash
+        env:
+          # Keep the dylibs' minimum macOS at 14.0 (natives v12) instead of the runner SDK's default.
+          MACOSX_DEPLOYMENT_TARGET: '14.0'
         run: |
           chmod +x ./build.libgit2.sh
           ./build.libgit2.sh '${{ matrix.platform }}'
